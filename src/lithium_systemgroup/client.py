@@ -56,14 +56,12 @@ _NUMBER_TEXTBOX_NAME = re.compile(
 _PART_CODE_TEXTBOX_NAME = re.compile(
     r'name="(lstEntities\$Grid\$MasterTableView\$[^"]*SgTextBox_PartCode)"'
 )
-# Store report: sales delivery notes with remaining balance (path only; host from env).
+# Store report: all sales delivery notes (path only; host from env).
 DEFAULT_CUSTOMER_ORDERS_REPORT_PATH = (
     "ReportViewer.aspx?ShowParameterPanel=true&ReportPath="
     "%2FCustomerReports%2FStore%2F"
-    "%DA%AF%D8%B2%D8%A7%D8%B1%D8%B4+%D8%AE%D9%84%D8%A7%D8%B5%D9%87+"
-    "%D8%AE%D8%B1%D9%88%D8%AC%DB%8C+%D9%87%D8%A7%DB%8C+"
-    "%D8%AD%D9%88%D8%A7%D9%84%D9%87+%D9%81%D8%B1%D9%88%D8%B4"
-    "%28%D8%A8%D8%A7+%D9%85%D8%A7%D9%86%D8%AF%D9%87+%29"
+    "%DA%AF%D8%B2%D8%A7%D8%B1%D8%B4+%D8%AE%D8%B1%D9%88%D8%AC%DB%8C+"
+    "%D9%87%D8%A7%DB%8C+%D8%AD%D9%88%D8%A7%D9%84%D9%87+%D9%81%D8%B1%D9%88%D8%B4"
 )
 # Logistics quantitative inventory review (مرور تعدادی انبار); path only.
 DEFAULT_QUANTITATIVE_REVIEW_PATH = (
@@ -1204,8 +1202,11 @@ class SystemGroupClient:
         )
         fields["__ASYNCPOST"] = "true"
         fields["SgScriptManager1"] = "UpdatePanel1|reportViewer"
-        fields["reportViewer_GenericFilterTemplate_Filter_ord_ClientState"] = json.dumps(
-            filter_state, ensure_ascii=False, separators=(",", ":")
+        # ASP.NET date pickers need \/Date(ms)\/; plain json.dumps breaks the filter.
+        fields["reportViewer_GenericFilterTemplate_Filter_ord_ClientState"] = (
+            _escape_aspnet_date_clientstate(
+                json.dumps(filter_state, ensure_ascii=False, separators=(",", ":"))
+            )
         )
         try:
             posted = self.session.post(

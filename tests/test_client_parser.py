@@ -1193,10 +1193,59 @@ class ClientTests(unittest.TestCase):
         self.assertIn("PageID=", session.get.call_args_list[0].args[0])
         posted_data = session.post.call_args.kwargs["data"]
         self.assertEqual(posted_data["__EVENTTARGET"], "reportViewer")
-        self.assertIn(
-            "ord.Date",
-            posted_data["reportViewer_GenericFilterTemplate_Filter_ord_ClientState"],
+        client_state = posted_data[
+            "reportViewer_GenericFilterTemplate_Filter_ord_ClientState"
+        ]
+        self.assertIn("ord.Date", client_state)
+
+    def test_fetch_customer_orders_escapes_filter_dates(self):
+        export_html = (FIXTURES / "customer_orders_report.html").read_text(
+            encoding="utf-8"
         )
+        session = mock.Mock()
+        report_get = mock.Mock(
+            status_code=200,
+            text=(
+                '<form action="./ReportViewer.aspx?PageID=9" method="post">'
+                '<input type="hidden" name="__VIEWSTATE" value="" />'
+                "</form>"
+            ),
+            url="http://crm/ReportViewer.aspx?PageID=9",
+        )
+        report_get.raise_for_status = mock.Mock()
+        posted = mock.Mock(
+            status_code=200,
+            text=export_html,
+            url="http://crm/ReportViewer.aspx?PageID=9",
+        )
+        posted.raise_for_status = mock.Mock()
+        export_get = mock.Mock(
+            status_code=200,
+            content=b"note,code\n",
+            url="http://crm/Reserved.ReportViewerWebControl.axd",
+            headers={"Content-Type": "text/csv"},
+        )
+        export_get.raise_for_status = mock.Mock()
+        session.get.side_effect = [report_get, export_get]
+        session.post.return_value = posted
+        client = SystemGroupClient(
+            base_url="http://crm/", username="u", password="p", session=session
+        )
+        client._logged_in = True
+        state = {
+            "expression": {
+                "type": "FilterCondition",
+                "filterItemName": "ord.Date",
+                "operands": [{"value": "/Date(1710979200000)/", "title": "1405/01/01"}],
+                "operator": 3,
+            }
+        }
+        client.fetch_customer_orders(filter_state=state)
+        client_state = session.post.call_args.kwargs["data"][
+            "reportViewer_GenericFilterTemplate_Filter_ord_ClientState"
+        ]
+        self.assertIn(r"\/Date(1710979200000)\/", client_state)
+        self.assertNotIn('"/Date(1710979200000)/"', client_state)
 
 
 class CustomerOrdersParseTests(unittest.TestCase):
@@ -1219,6 +1268,17 @@ class CustomerOrdersParseTests(unittest.TestCase):
         second = rows[1]
         self.assertEqual(second.note_quantity, "1000")
         self.assertEqual(second.remaining_quantity, "980")
+
+    def test_parse_full_delivery_note_csv(self):
+        raw = (FIXTURES / "customer_orders_full.csv").read_text(encoding="utf-8")
+        rows = parse_customer_orders_document(raw, content_type="text/csv")
+        self.assertEqual(len(rows), 3)
+        first = rows[0]
+        self.assertEqual(first.delivery_note_number, "00006607")
+        self.assertEqual(first.warehouse_delivery_date, "1405/07/22")
+        self.assertEqual(first.remaining_quantity, "2")
+        self.assertEqual(rows[1].remaining_quantity, "980")
+        self.assertEqual(rows[2].remaining_quantity, "0")
 
     def test_empty_orders_raise(self):
         with self.assertRaises(SystemGroupParseError):

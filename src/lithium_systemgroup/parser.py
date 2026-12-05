@@ -1437,16 +1437,21 @@ _ORDER_HEADER_ALIASES: dict[str, tuple[str, ...]] = {
         "remaining_quantity",
         "remaining",
         "مانده",
+        # Full delivery-note CSV (گزارش خروجی های حواله فروش) labels مانده as Textbox12.
+        "textbox12",
+        "Textbox12",
     ),
     "warehouse_delivery_date": (
         "warehouse_delivery_date",
         "تاریخ_تحویل_انبار",
+        "تاریخ_تحویل_انبار1",
         "تاریخ تحویل انبار",
     ),
     "delivery_note_number": (
         "delivery_note_number",
         "note_number",
         "شماره_حواله",
+        "شماره_حواله1",
         "شماره حواله",
     ),
     "notes": (
