@@ -49,7 +49,7 @@ print(bom.parent_part_number, bom.parent_revision, len(bom.lines))
 for line in bom.lines:
     print(line.part_number, line.quantity, line.reference)
 
-# Customer orders (store delivery notes with remaining balance)
+# Customer orders (store delivery notes, all balances)
 orders_client = SystemGroupClient(prefer_report_env=True)
 csv_body, csv_ctype = orders_client.fetch_customer_orders()
 orders = parse_customer_orders_document(csv_body, content_type=csv_ctype)
