@@ -8,11 +8,12 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) on `main` (usua
 
 | Prefix | Semver |
 |--------|--------|
-| `fix:` / `chore:` / `docs:` / `refactor:` / `perf:` / `deps:` | patch |
+| `fix:` / `perf:` / `deps:` / `refactor:` | patch |
 | `feat:` | minor |
 | `feat!:` / `fix!:` / `BREAKING CHANGE:` footer | major |
+| `chore:` / `docs:` / `ci:` / `test:` / `build:` | none |
 
-Do **not** bump `pyproject.toml` or `__version__` in feature PRs. Merges to `main` open or update a **release-please** PR that bumps versions and `CHANGELOG.md` together.
+Do **not** bump `pyproject.toml` or `__version__` in feature PRs. Merges to `main` open or update a **release-please** PR that bumps versions and `CHANGELOG.md` together. Only commit types listed above as patch/minor/major open that release PR; `chore`/`docs`/`ci`/`test`/`build` do not.
 
 ## Releases
 

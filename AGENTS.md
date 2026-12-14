@@ -12,9 +12,11 @@ This repo uses release-please on `main`. Squash-merge uses the **PR title** as t
 | --- | --- | --- |
 | `fix:` | Bug fix, typo, wrong behavior | patch |
 | `feat:` | User-visible feature | minor |
-| `chore:` | Tooling, deps, scripts with no user-facing change | none (unless configured) |
+| `chore:` | Tooling, deps, scripts with no user-facing change | none |
 | `docs:` | Docs only | none |
 | `ci:` | CI/workflow only | none |
+| `test:` | Tests only | none |
+| `build:` | Build system only | none |
 
 Breaking change: add `!` after the type (`feat!: …`) or a `BREAKING CHANGE:` footer.
 
