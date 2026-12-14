@@ -22,11 +22,15 @@ Common types:
 | --- | --- | --- |
 | `fix:` | Bug fix, typo, wrong behavior | patch |
 | `feat:` | User-visible feature | minor |
-| `chore:` | Tooling, deps, scripts with no user-facing change | none (unless configured) |
+| `chore:` | Tooling, deps, scripts with no user-facing change | none |
 | `docs:` | Docs only | none |
 | `ci:` | CI/workflow only | none |
+| `test:` | Tests only | none |
+| `build:` | Build system only | none |
 
 Breaking change: add `!` after the type (`feat!: …`) or a `BREAKING CHANGE:` footer.
+
+In **lithium-systemgroup**, `chore`/`docs`/`ci`/`test`/`build` are hidden in `release-please-config.json` changelog-sections so they do not open a release PR on their own.
 
 ## Rules
 
