@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/s-diaco/lithium-systemgroup/compare/v0.3.0...v0.3.1) (2026-12-14)
+
+
+### Miscellaneous
+
+* document conventional PR titles in AGENTS.md ([#23](https://github.com/s-diaco/lithium-systemgroup/issues/23)) ([574971d](https://github.com/s-diaco/lithium-systemgroup/commit/574971d53a8963465b2b86db1ec19b1e79e88275))
+
 ## [0.3.0](https://github.com/s-diaco/lithium-systemgroup/compare/v0.2.11...v0.3.0) (2026-12-05)
 
 
