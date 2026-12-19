@@ -1491,12 +1491,21 @@ def _normalize_order_header(raw: str) -> str | None:
 
 
 def normalize_order_quantity(raw: str) -> str:
-    """Strip thousand separators from report quantities (``1,000`` / ``1،000``)."""
+    """Strip thousand separators from report quantities (``1,000`` / ``1،000``).
+
+    SystemGroup formats negative balances in accounting notation, so a value
+    such as ``(40)`` means ``-40`` and is normalised to the plain signed form.
+    """
     text = _BIDI_AND_FMT.sub("", raw or "").strip()
     if not text:
         return ""
     # Prefer Western/Persian thousand-sep removal; keep a single decimal point.
     text = _THOUSAND_SEP.sub("", text)
+    # Parenthesised accounting numbers mean the negative value: (40) -> -40.
+    if text.startswith("(") and text.endswith(")") and text.count("(") == 1 and text.count(")") == 1:
+        inner = text[1:-1].strip()
+        if inner:
+            text = "-" + inner
     if _CRM_DECIMAL.fullmatch(text):
         return normalize_crm_decimal(text)
     return text
