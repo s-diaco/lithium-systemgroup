@@ -1254,6 +1254,15 @@ class CustomerOrdersParseTests(unittest.TestCase):
         self.assertEqual(normalize_order_quantity("15,240"), "15240")
         self.assertEqual(normalize_order_quantity("50"), "50")
 
+    def test_normalize_order_quantity_parenthesized_negative(self):
+        self.assertEqual(normalize_order_quantity("(40)"), "-40")
+        self.assertEqual(normalize_order_quantity("( 40 )"), "-40")
+        self.assertEqual(normalize_order_quantity("(1,000)"), "-1000")
+        self.assertEqual(normalize_order_quantity("(40.5)"), "-40.5")
+        self.assertEqual(normalize_order_quantity("-40"), "-40")
+        self.assertEqual(normalize_order_quantity("40"), "40")
+        self.assertEqual(normalize_order_quantity(""), "")
+
     def test_parse_csv_fixture(self):
         raw = (FIXTURES / "customer_orders.csv").read_text(encoding="utf-8")
         rows = parse_customer_orders_document(raw, content_type="text/csv")
